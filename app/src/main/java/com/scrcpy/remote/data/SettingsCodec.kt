@@ -484,7 +484,11 @@ object SettingsCodec {
             audioBufferMs = integer("audioBufferMs", defaults.audioBufferMs, SettingsValidation.AUDIO_BUFFER_RANGE,
                 automaticZero = true),
             syncOffsetMs = integer("syncOffsetMs", defaults.syncOffsetMs, SettingsValidation.SYNC_OFFSET_RANGE),
-            autoReconnect = boolean("autoReconnect", defaults.autoReconnect),
+            // Absent from a blob written before the switch existed means "on". A value that cannot
+            // be read stays off, and is reported: garbage must not silently start reconnecting.
+            autoReconnect = if ("autoReconnect" in source) {
+                boolean("autoReconnect", false)
+            } else defaults.autoReconnect,
             audioBitRateKbps = integer("audioBitRateKbps", defaults.audioBitRateKbps,
                 SettingsValidation.AUDIO_BIT_RATE_RANGE),
             clipboardAutosync = boolean("clipboardAutosync", defaults.clipboardAutosync),

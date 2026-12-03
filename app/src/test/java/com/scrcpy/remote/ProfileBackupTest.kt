@@ -278,8 +278,14 @@ class ProfileBackupTest {
                     assertInvalid(backup(devices = """[{"id":"a","name":"Phone","host":"localhost",
                         "mirroringSettings":$settings}]""", version = version)).reason,
                 )
+                // A key newer than the file's version is refused as a defect, but the payload is
+                // still read where it can be, so a file that spells out the value decodes to it
+                // rather than to the default. That matters for the switch whose default moved.
+                val expected = if (field == "autoReconnect") {
+                    MirrorSettings().copy(autoReconnect = value.toString().toBoolean())
+                } else MirrorSettings()
                 assertEquals(
-                    MirrorSettings(),
+                    expected,
                     ProfileBackupCodec.decode(backup(settings = settings, version = 7)).settings,
                 )
             }

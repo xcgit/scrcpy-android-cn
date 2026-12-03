@@ -88,26 +88,6 @@ class DeviceRepository(
                     }
                 }
             }
-
-            // Automatic reconnect became the default. A device saved while it defaulted to off
-            // carries that old answer in its own settings, so the new default alone would never
-            // reach a single existing device — which is the whole point of changing it. One
-            // pass, recorded in storage, and a later choice to switch it off is left alone.
-            if (preferences[KEY_AUTO_RECONNECT_MIGRATED] !is Boolean) {
-                runMigration {
-                    synchronized(lock) {
-                        val devices = _devices.value
-                        val enabled = devices.map { device ->
-                            val settings = device.mirroringSettings
-                            if (settings != null && !settings.autoReconnect) {
-                                device.copy(mirroringSettings = settings.copy(autoReconnect = true))
-                            } else device
-                        }
-                        if (enabled != devices) saveDevices(enabled)
-                        markAutoReconnectMigrated()
-                    }
-                }
-            }
         } else readable = false
     }
 
@@ -382,15 +362,6 @@ class DeviceRepository(
         saveDevices(devices)
     }
 
-    /** Records the one-time pass above. A failure only means it runs again, which is harmless. */
-    private fun markAutoReconnectMigrated() {
-        try {
-            storage.write(mapOf(KEY_AUTO_RECONNECT_MIGRATED to true))
-        } catch (_: IOException) {
-            report(PersistenceIssue(KEY_AUTO_RECONNECT_MIGRATED, "Could not record the one-time migration"))
-        }
-    }
-
     private fun saveDevices(updated: List<SavedDevice>): Boolean {
         if (!persist(KEY_DEVICES, SettingsCodec.encodeDevices(updated), devicesNeedRecovery)) return false
         _devices.value = updated.toList()
@@ -556,9 +527,6 @@ class DeviceRepository(
 
     companion object {
         private const val KEY_DEVICES = "devices"
-
-        /** Absent until [DeviceRepository] has turned auto-reconnect on for the devices it found. */
-        private const val KEY_AUTO_RECONNECT_MIGRATED = "autoReconnectDefaultOn"
         private const val KEY_SETTINGS = "settings"
         private val mergeJson = Json { encodeDefaults = true }
 

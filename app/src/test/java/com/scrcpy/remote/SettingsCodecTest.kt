@@ -171,13 +171,16 @@ class SettingsCodecTest {
     }
 
     @Test
-    fun absentPlaybackAndReconnectFieldsNeverOptInDuringMigration() {
+    fun absentPlaybackFieldsUseSafeDefaultsWhileReconnectOptsIn() {
         for (raw in listOf("{}", """{"schemaVersion":1}""", """{"maxFps":90}""")) {
             val decoded = SettingsCodec.decodeSettings(raw)
             assertEquals(PlaybackSyncMode.LOW_LATENCY, decoded.value.syncMode)
             assertEquals(0, decoded.value.audioBufferMs)
             assertEquals(0, decoded.value.syncOffsetMs)
-            assertFalse(decoded.value.autoReconnect)
+            // Playback fields stay conservative when absent. Automatic reconnect is the one
+            // switch this fork turns on for blobs written before it existed: a dropped link is
+            // the normal case here, and asking the user to find the toggle first is the bug.
+            assertTrue(decoded.value.autoReconnect)
             assertTrue(decoded.issues.isEmpty())
         }
         assertEquals(MirrorSettings(maxFps = 90), SettingsCodec.decodeLegacy(mapOf("max_fps" to 90)).value)
@@ -207,7 +210,10 @@ class SettingsCodecTest {
         for ((field, values) in invalidValues) {
             for (value in values) {
                 val decoded = SettingsCodec.decodeSettings("""{"$field":$value,"maxFps":90,"showTouches":true}""")
-                assertEquals("$field=$value", MirrorSettings(maxFps = 90, showTouches = true), decoded.value)
+                val expected = MirrorSettings(maxFps = 90, showTouches = true)
+                    // An unreadable switch stays off: garbage must not start reconnecting.
+                    .let { if (field == "autoReconnect") it.copy(autoReconnect = false) else it }
+                assertEquals("$field=$value", expected, decoded.value)
                 assertEquals("$field=$value", listOf(field), decoded.issues.map { it.field })
                 assertEquals(Json.parseToJsonElement(value), decoded.source?.get(field))
             }

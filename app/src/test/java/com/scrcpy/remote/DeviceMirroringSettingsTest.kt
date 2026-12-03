@@ -92,7 +92,8 @@ class DeviceMirroringSettingsTest {
         assertEquals(PlaybackSyncMode.LOW_LATENCY, oldProfile.value.single().effectiveSettings(tuned).syncMode)
         assertEquals(0, oldProfile.value.single().effectiveSettings(tuned).audioBufferMs)
         assertEquals(0, oldProfile.value.single().effectiveSettings(tuned).syncOffsetMs)
-        assertFalse(oldProfile.value.single().effectiveSettings(tuned).autoReconnect)
+        // A profile saved before the switch existed now carries the fork's default, which is on.
+        assertTrue(oldProfile.value.single().effectiveSettings(tuned).autoReconnect)
     }
 
     @Test fun globalChangesAffectOnlyInheritedStreamingValuesAndCalibrationDefaults() {
@@ -356,7 +357,8 @@ class DeviceMirroringSettingsTest {
             // A virtual display only exists for as long as the server session that created it.
             globals.copy(virtualDisplay = ""),
             globals.copy(virtualDisplay = "1280x720"),
-            globals.copy(autoReconnect = true))) {
+            // Flipping the switch is a session change whichever way it goes.
+            globals.copy(autoReconnect = !globals.autoReconnect))) {
             assertTrue(changed.requiresReconnectFrom(globals))
         }
     }
