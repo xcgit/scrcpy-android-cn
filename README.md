@@ -1,5 +1,9 @@
 # Scrcpy Android 中文定制版
 
+[![build](https://github.com/xcgit/scrcpy-android-cn/actions/workflows/build.yml/badge.svg)](https://github.com/xcgit/scrcpy-android-cn/actions/workflows/build.yml)
+[![release](https://img.shields.io/github/v/release/xcgit/scrcpy-android-cn?label=release)](https://github.com/xcgit/scrcpy-android-cn/releases/latest)
+[![license](https://img.shields.io/github/license/xcgit/scrcpy-android-cn)](LICENSE)
+
 一个跑在 Android 手机上的 **scrcpy 客户端**：用一台手机（控制端）去投屏并操作另一台 Android 手机（被控端），走 ADB over TCP / 无线调试，不需要 root，被控端也不用常驻任何东西。
 
 本仓库是 **Scrcpy Android v3.5.7 源码的修改版**，由个人维护，主要做了三件事：**中文化**、**把它当无屏被控机远程运维工具来用**（文件管理、下载管理、断线自动重连）。
@@ -61,7 +65,23 @@
 
 ## 安装
 
-从 [Releases](../../releases) 下载 APK 直接安装。首次连接需要在被控端开启「开发者选项 → 无线调试」，然后用配对码配对。
+从 [Releases](https://github.com/xcgit/scrcpy-android-cn/releases/latest) 下载 APK 直接安装。
+
+| 文件 | 大小 | 适用机型 |
+|---|---|---|
+| [`scrcpy-client-v3.5.7-cn-universal.apk`](https://github.com/xcgit/scrcpy-android-cn/releases/download/v3.5.7-cn/scrcpy-client-v3.5.7-cn-universal.apk) | 14.0 MB | **推荐**，32 / 64 位都能装 |
+| [`scrcpy-client-v3.5.7-cn-armeabi-v7a.apk`](https://github.com/xcgit/scrcpy-android-cn/releases/download/v3.5.7-cn/scrcpy-client-v3.5.7-cn-armeabi-v7a.apk) | 5.2 MB | 仅 32 位老机器 |
+
+两个包 `versionCode` 均为 86、同一签名证书，可互相覆盖安装，不用卸载。签名 `CN=ScrcpyRemote`，APK Signature Scheme v2。
+
+校验值：
+
+```
+3529456c993a0142e2c12015c2c5160e70d24b38c5132e97503e161912df2eb2  scrcpy-client-v3.5.7-cn-universal.apk
+ef0818570e8c4398e86030d2ae27559ca7b1b0e33d714d3d6cc2e36e2ed782a0  scrcpy-client-v3.5.7-cn-armeabi-v7a.apk
+```
+
+首次连接需要在被控端开启「开发者选项 → 无线调试」，然后用配对码配对。
 
 被控端如果是荣耀 / 华为，锁屏后想保持连接和后台下载，需要在「应用启动管理」里把本应用设为**手动管理**并允许后台活动，否则系统会冻结进程。
 
