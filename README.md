@@ -59,26 +59,32 @@
 - **通知栏交代状态**：断开 →「连接已断开 · 正在重连 …」；连上 →「已重新连接」自动消失；6 次失败 →「点击重试」，点通知回应用
 - 重连倒计时界面有「立即重试」，不想等就点
 
-### 32 位安装包
+### 按位数分包
 
-通过 ABI 拆分出一份纯 `armeabi-v7a` 的包（约 5 MB，通吃版约 14 MB），功能完全相同，同版本号同签名，可互相覆盖安装。
+除了四套运行库都带的通用包（约 14 MB），还通过 ABI 拆分出了纯 **64 位**（`arm64-v8a`，约 6.1 MB）和纯 **32 位**（`armeabi-v7a`，约 5.2 MB）两个包。三者功能完全相同、同版本号同签名，可互相覆盖安装。
 
 ## 安装
 
-从 [Releases](https://github.com/xcgit/scrcpy-android-cn/releases/latest) 下载 APK 直接安装。
+从 [Releases](https://github.com/xcgit/scrcpy-android-cn/releases/latest) 下载 APK 直接安装。三个包功能完全一样，只是打包的运行库不同，**按手机的位数挑**：
 
-| 文件 | 大小 | 适用机型 |
-|---|---|---|
-| [`scrcpy-client-v3.5.7-cn-universal.apk`](https://github.com/xcgit/scrcpy-android-cn/releases/download/v3.5.7-cn/scrcpy-client-v3.5.7-cn-universal.apk) | 14.0 MB | **推荐**，32 / 64 位都能装 |
-| [`scrcpy-client-v3.5.7-cn-armeabi-v7a.apk`](https://github.com/xcgit/scrcpy-android-cn/releases/download/v3.5.7-cn/scrcpy-client-v3.5.7-cn-armeabi-v7a.apk) | 5.2 MB | 仅 32 位老机器 |
+| 文件 | 位数 | 运行库 | 大小 | 什么时候用 |
+|---|---|---|---|---|
+| [`scrcpy-client-v3.5.7-cn-64bit-arm64.apk`](https://github.com/xcgit/scrcpy-android-cn/releases/download/v3.5.7-cn/scrcpy-client-v3.5.7-cn-64bit-arm64.apk) | **64 位** | `arm64-v8a` | 6.1 MB | 手机是 64 位（近几年机型基本都是） |
+| [`scrcpy-client-v3.5.7-cn-32bit-armv7.apk`](https://github.com/xcgit/scrcpy-android-cn/releases/download/v3.5.7-cn/scrcpy-client-v3.5.7-cn-32bit-armv7.apk) | **32 位** | `armeabi-v7a` | 5.2 MB | 老机器 / 32 位系统 |
+| [`scrcpy-client-v3.5.7-cn-32and64bit-universal.apk`](https://github.com/xcgit/scrcpy-android-cn/releases/download/v3.5.7-cn/scrcpy-client-v3.5.7-cn-32and64bit-universal.apk) | **32 + 64 位通用** | 全部四套 | 14.0 MB | 不确定位数，或不想查 |
 
-两个包 `versionCode` 均为 86、同一签名证书，可互相覆盖安装，不用卸载。签名 `CN=ScrcpyRemote`，APK Signature Scheme v2。
+**不确定就装通用包**，两种运行库都带，装哪台都能跑。
+
+怎么查：设置 → 关于手机 → 处理器 / 芯片，型号里带 `64`、`arm64` 或 `aarch64` 的就是 64 位。
+
+三个包 `versionCode` 均为 86、同一签名证书，**任意两个可互相覆盖安装**，不用卸载、数据保留。签名 `CN=ScrcpyRemote`，APK Signature Scheme v2。
 
 校验值：
 
 ```
-3529456c993a0142e2c12015c2c5160e70d24b38c5132e97503e161912df2eb2  scrcpy-client-v3.5.7-cn-universal.apk
-ef0818570e8c4398e86030d2ae27559ca7b1b0e33d714d3d6cc2e36e2ed782a0  scrcpy-client-v3.5.7-cn-armeabi-v7a.apk
+49ecd3029db73fa1441b38b1fe89705c4ca022db620e8ce1f1466dc149ea99c2  scrcpy-client-v3.5.7-cn-64bit-arm64.apk
+ef0818570e8c4398e86030d2ae27559ca7b1b0e33d714d3d6cc2e36e2ed782a0  scrcpy-client-v3.5.7-cn-32bit-armv7.apk
+3529456c993a0142e2c12015c2c5160e70d24b38c5132e97503e161912df2eb2  scrcpy-client-v3.5.7-cn-32and64bit-universal.apk
 ```
 
 首次连接需要在被控端开启「开发者选项 → 无线调试」，然后用配对码配对。
