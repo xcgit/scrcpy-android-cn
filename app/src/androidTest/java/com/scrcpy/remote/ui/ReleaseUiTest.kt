@@ -64,7 +64,7 @@ class ReleaseUiTest {
         var connections = 0
         var favorites = 0
         render(width = 280, height = 500, fontScale = 1.5f) {
-            DeviceRow(device, { connections++ }, {}, {}, {}, {}, {}, {}, {}, { favorites++ })
+            DeviceRow(device, { connections++ }, {}, {}, {}, {}, {}, {}, {}, {}, { favorites++ })
         }
         compose.onNodeWithContentDescription(text(R.string.device_list_add_favorite, device.name))
             .assertIsDisplayed().assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp).performClick()
@@ -82,7 +82,7 @@ class ReleaseUiTest {
         var settings = 0
         var connections = 0
         render(width = 280, height = 500, fontScale = 2f) {
-            DeviceRow(device, { connections++ }, {}, {}, { settings++ }, {}, {}, {}, {}, {})
+            DeviceRow(device, { connections++ }, {}, {}, {}, { settings++ }, {}, {}, {}, {}, {})
         }
         val label = text(R.string.device_list_settings_action, device.name)
         // Large text in a narrow card once left the badge a sliver beside Connect: "setting" over "s".
@@ -110,7 +110,7 @@ class ReleaseUiTest {
         // At large text it wrapped as "192.168.1.20:55" over "55".
         val device = SavedDevice(name = "Office phone", host = "192.168.100.200", port = 41234)
         render(width = 280, height = 500, fontScale = 2f) {
-            DeviceRow(device, {}, {}, {}, {}, {}, {}, {}, {}, {})
+            DeviceRow(device, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
         }
         val layouts = mutableListOf<TextLayoutResult>()
         // Still read, and found, as the address it is.
@@ -130,7 +130,7 @@ class ReleaseUiTest {
         val query = mutableStateOf("")
         render(width = 360, height = 640) {
             DeviceList(devices.value, query.value, { query.value = it }, false, {},
-                PaddingValues(), {}, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {})
+                PaddingValues(), {}, {}, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {})
         }
         compose.onNodeWithTag("saved-device-list")
             .performScrollToNode(hasText(text(R.string.release_empty_title)))
@@ -149,7 +149,7 @@ class ReleaseUiTest {
         val query = mutableStateOf("")
         render(width = 320, height = 460, dark = true) {
             DeviceList(devices.value, query.value, { query.value = it }, false, {},
-                PaddingValues(), {}, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {})
+                PaddingValues(), {}, {}, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {})
         }
         compose.onNodeWithTag("saved-device-list")
             .performScrollToNode(hasText(text(R.string.release_empty_title)))

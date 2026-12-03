@@ -118,7 +118,7 @@ class DeviceRemovalTest {
         compose.runOnUiThread {
             compose.activity.setContent {
                 ScrcpyRemoteTheme(darkTheme = false) {
-                    DeviceList(listOf(device), "", {}, false, {}, PaddingValues(), {}, {}, {}, {}, {}, {}, {}, {},
+                    DeviceList(listOf(device), "", {}, false, {}, PaddingValues(), {}, {}, {}, {}, {}, {}, {}, {}, {},
                         { _, _ -> }, onPair = {}, onAdd = {})
                 }
             }

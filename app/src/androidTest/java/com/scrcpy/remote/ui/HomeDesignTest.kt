@@ -129,7 +129,7 @@ class HomeDesignTest {
         var scheme: ColorScheme? = null
         render(width = 360, height = 400) {
             scheme = MaterialTheme.colorScheme
-            DeviceRow(devices.first(), {}, {}, {}, {}, {}, {}, {}, {}, {})
+            DeviceRow(devices.first(), {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
         }
         val colors = checkNotNull(scheme)
         // Sampled just inside each control's left edge, at mid-height: inside the fill, clear of
@@ -155,7 +155,7 @@ class HomeDesignTest {
         onAdd: () -> Unit = {},
         onPair: () -> Unit = {},
     ) = render(width = 360, height = height) {
-        DeviceList(devices, "", {}, false, {}, PaddingValues(), {}, {}, {}, {}, {}, {}, {}, {}, { _, _ -> },
+        DeviceList(devices, "", {}, false, {}, PaddingValues(), {}, {}, {}, {}, {}, {}, {}, {}, {}, { _, _ -> },
             onPair = onPair, onAdd = onAdd)
     }
 
