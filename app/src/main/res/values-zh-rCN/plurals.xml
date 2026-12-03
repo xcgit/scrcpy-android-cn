@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="connection_history_problem_repeated">
+        <item quantity="one">%1$s · %2$s：%3$s，共 %4$d 次</item>
+        <item quantity="other">%1$s · %2$s：%3$s，共 %4$d 次</item>
+    </plurals>
+    <plurals name="connection_history_repeated">
+        <item quantity="one">自 %2$s 以来，这种情况已连续发生 %1$d 次。</item>
+        <item quantity="other">自 %2$s 以来，这种情况已连续发生 %1$d 次。</item>
+    </plurals>
+    <plurals name="details_underruns">
+        <item quantity="one">%1$d 次欠载 · 累计计数</item>
+        <item quantity="other">%1$d 次欠载 · 累计计数</item>
+    </plurals>
+    <plurals name="history_count">
+        <item quantity="one">%1$d 个已保存的配置</item>
+        <item quantity="other">%1$d 个已保存的配置</item>
+    </plurals>
+    <plurals name="install_offer_bundle">
+        <item quantity="one">包含 %1$d 个文件的应用包。设备只会获取其需要的文件，由其处理器、屏幕密度、语言和 Android 版本决定。</item>
+        <item quantity="other">包含 %1$d 个文件的应用包。设备只会获取其需要的文件，由其处理器、屏幕密度、语言和 Android 版本决定。</item>
+    </plurals>
+    <plurals name="recovery_waiting">
+        <item quantity="one">连接已断开。%3$d 秒后重连第 %1$d 次，共 %2$d 次…</item>
+        <item quantity="other">连接已断开。%3$d 秒后重连第 %1$d 次，共 %2$d 次…</item>
+    </plurals>
+</resources>
