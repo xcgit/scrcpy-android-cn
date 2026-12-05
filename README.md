@@ -61,6 +61,12 @@
 - **通知栏交代状态**：断开 →「连接已断开 · 正在重连 …」；连上 →「已重新连接」自动消失；6 次失败 →「点击重试」，点通知回应用
 - 重连倒计时界面有「立即重试」，不想等就点
 
+### 单应用窗口（免投屏打开远程 App）
+
+设备卡片上的「单应用」按钮可以先只走 ADB、**不投屏不传画面**地列出远程设备上的第三方应用：应用名由远端 scrcpy server 通过系统 PackageManager 读取（失败时回退为包名），支持搜索、收藏置顶。选中应用后新建一块虚拟屏，只把这个 App 投过来——控制端看到的是一个干净的应用窗口，没有桌面，可以点、滑、打字、返回。
+
+虚拟屏按控制端画面区域定尺寸，旋转、分屏后自动调整；远端不支持 `flex_display` 时自动回退到按控制端计算的固定尺寸。这些覆盖只对当前会话生效，不会改动已保存的画质、端口、自动重连等配置。仅列应用那一步不会建立视频连接。
+
 ### 按位数分包
 
 除了四套运行库都带的通用包（约 14 MB），还通过 ABI 拆分出了纯 **64 位**（`arm64-v8a`，约 6.1 MB）和纯 **32 位**（`armeabi-v7a`，约 5.2 MB）两个包。三者功能完全相同、同版本号同签名，可互相覆盖安装。
@@ -97,13 +103,13 @@
 
 ## 安装
 
-从 [Releases](https://github.com/xcgit/scrcpy-android-cn/releases/latest) 下载 APK 直接安装。三个包功能完全一样，只是打包的运行库不同，**按手机的位数挑**：
+从 [Releases](https://github.com/xcgit/scrcpy-android-cn/releases/latest) 下载 APK 直接安装。当前最新为 **v3.5.7-cn-single-app**，三个包功能完全一样，只是打包的运行库不同，**按手机的位数挑**：
 
 | 文件 | 位数 | 运行库 | 大小 | 什么时候用 |
 |---|---|---|---|---|
-| [`scrcpy-client-v3.5.7-cn-64bit-arm64.apk`](https://github.com/xcgit/scrcpy-android-cn/releases/download/v3.5.7-cn/scrcpy-client-v3.5.7-cn-64bit-arm64.apk) | **64 位** | `arm64-v8a` | 6.1 MB | 手机是 64 位（近几年机型基本都是） |
-| [`scrcpy-client-v3.5.7-cn-32bit-armv7.apk`](https://github.com/xcgit/scrcpy-android-cn/releases/download/v3.5.7-cn/scrcpy-client-v3.5.7-cn-32bit-armv7.apk) | **32 位** | `armeabi-v7a` | 5.2 MB | 老机器 / 32 位系统 |
-| [`scrcpy-client-v3.5.7-cn-32and64bit-universal.apk`](https://github.com/xcgit/scrcpy-android-cn/releases/download/v3.5.7-cn/scrcpy-client-v3.5.7-cn-32and64bit-universal.apk) | **32 + 64 位通用** | 全部四套 | 14.0 MB | 不确定位数，或不想查 |
+| [`scrcpy-client-v3.5.7-cn-single-app-64bit-arm64.apk`](https://github.com/xcgit/scrcpy-android-cn/releases/download/v3.5.7-cn-single-app/scrcpy-client-v3.5.7-cn-single-app-64bit-arm64.apk) | **64 位** | `arm64-v8a` | 6.1 MB | 手机是 64 位（近几年机型基本都是） |
+| [`scrcpy-client-v3.5.7-cn-single-app-32bit-armv7.apk`](https://github.com/xcgit/scrcpy-android-cn/releases/download/v3.5.7-cn-single-app/scrcpy-client-v3.5.7-cn-single-app-32bit-armv7.apk) | **32 位** | `armeabi-v7a` | 5.2 MB | 老机器 / 32 位系统 |
+| [`scrcpy-client-v3.5.7-cn-single-app-32and64bit-universal.apk`](https://github.com/xcgit/scrcpy-android-cn/releases/download/v3.5.7-cn-single-app/scrcpy-client-v3.5.7-cn-single-app-32and64bit-universal.apk) | **32 + 64 位通用** | 全部四套 | 13.4 MB | 不确定位数，或不想查 |
 
 **不确定就装通用包**，两种运行库都带，装哪台都能跑。
 
@@ -114,10 +120,12 @@
 校验值：
 
 ```
-49ecd3029db73fa1441b38b1fe89705c4ca022db620e8ce1f1466dc149ea99c2  scrcpy-client-v3.5.7-cn-64bit-arm64.apk
-ef0818570e8c4398e86030d2ae27559ca7b1b0e33d714d3d6cc2e36e2ed782a0  scrcpy-client-v3.5.7-cn-32bit-armv7.apk
-3529456c993a0142e2c12015c2c5160e70d24b38c5132e97503e161912df2eb2  scrcpy-client-v3.5.7-cn-32and64bit-universal.apk
+ed0de083eefadb5d0f1cf3e7505b1c539335eb1b737f3b4e0a2913338111129b  scrcpy-client-v3.5.7-cn-single-app-64bit-arm64.apk
+fa08c610cbfda42b07386153ede0e0332c8625e25867b54bec0229f9935797f2  scrcpy-client-v3.5.7-cn-single-app-32bit-armv7.apk
+b2f1be96aad85e7d932ae73fcfc0b1e3f4770156b3e1495da010b7fc3f28e5e5  scrcpy-client-v3.5.7-cn-single-app-32and64bit-universal.apk
 ```
+
+旧版 v3.5.7-cn 的三枚资产仍保留在对应 [Release](https://github.com/xcgit/scrcpy-android-cn/releases/tag/v3.5.7-cn) 中。
 
 首次连接需要在被控端开启「开发者选项 → 无线调试」，然后用配对码配对。
 
