@@ -313,4 +313,20 @@
     <string name="transfer_notification_device">For %1$s: the connection stays open while a file is chosen and sent.</string>
     <string name="background_notification_stop">Disconnect</string>
     <string name="background_session_unavailable">Android refused to keep this session in the background. It will stop when the app is hidden.</string>
+
+    <!-- One-app window -->
+    <string name="single_app_short_label">One app</string>
+    <string name="app_picker_title">Open one app</string>
+    <string name="app_picker_back">Back</string>
+    <string name="app_picker_help">Connects over ADB only; app names come from the device. Pick an app to show just that app in its own window, without the device desktop.</string>
+    <string name="app_picker_connecting">Connecting to the device…</string>
+    <string name="app_picker_authorize">Approve the ADB connection on the device, then wait for the app list.</string>
+    <string name="app_picker_empty">No third-party apps were returned by the device.</string>
+    <string name="app_picker_failed">Could not read the app list. Check that the device is online and ADB debugging is allowed.</string>
+    <string name="app_picker_search">Search app name or package</string>
+    <string name="app_picker_no_match">No package matches that search.</string>
+    <string name="app_picker_open">Open %1$s in its own window</string>
+    <string name="app_picker_favorite">Add %1$s to favourites</string>
+    <string name="app_picker_unfavorite">Remove %1$s from favourites</string>
+    <string name="retry">Retry</string>
 </resources>

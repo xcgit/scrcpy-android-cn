@@ -395,6 +395,21 @@ class ScrcpySession private constructor(
         internal fun listAppsCommand(server: ScrcpyServerVersion): String =
             listCommand(server, "list_apps=true")
 
+        /**
+         * Lists the device's apps with only an ADB connection: no session, sockets or video.
+         *
+         * This is the one-shot listing [listApps] runs on a live session, offered without the
+         * session so the app picker can show the device's own labels. The server still has to be
+         * deployed — it deletes its own jar on startup once a live session is running — and the
+         * listing command exits by itself.
+         */
+        @Throws(IOException::class)
+        fun listAppsOnDevice(context: Context, adb: AdbDeviceConnection): List<DeviceApp> {
+            val server = ScrcpyServerVersion.DEFAULT
+            deployServer(context, server, openSync = { AdbStreamChannel(adb.openSync()) })
+            return DeviceAppListParser.parseServerOutput(adb.runShellCommand(listAppsCommand(server)))
+        }
+
         /** Command that lists the device's encoders and exits. Same cleanup rule as above. */
         internal fun listEncodersCommand(server: ScrcpyServerVersion): String =
             listCommand(server, "list_encoders=true")

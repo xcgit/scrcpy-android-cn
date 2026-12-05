@@ -115,6 +115,18 @@
             android:theme="@style/Theme.ScrcpyRemote"
             tools:targetApi="34" />
 
+        <!--
+            Standalone app picker: ADB only, no mirroring. Choosing an app starts a mirror whose
+            one-session settings give that app its own virtual display.
+        -->
+        <activity
+            android:name=".ui.AppPickerActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density|smallestScreenSize"
+            android:enableOnBackInvokedCallback="false"
+            android:theme="@style/Theme.ScrcpyRemote"
+            tools:targetApi="34" />
+
         <service
             android:name=".session.MirrorSessionService"
             android:exported="false"

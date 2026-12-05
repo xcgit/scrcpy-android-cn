@@ -111,6 +111,7 @@ import com.scrcpy.remote.session.FileTransfers
 import com.scrcpy.remote.session.MirrorViewModel
 import com.scrcpy.remote.session.RecordingSound
 import com.scrcpy.remote.session.SessionOverrides
+import com.scrcpy.remote.session.SingleAppLaunch
 import com.scrcpy.remote.session.SessionDisplay
 import com.scrcpy.remote.session.StreamChoice
 import com.scrcpy.remote.session.SessionHold
@@ -531,11 +532,16 @@ class MirrorActivity : ComponentActivity() {
         // whatever this device would otherwise use, and only for this session: nothing here is
         // written back, so the saved profile is untouched when the session ends.
         val linkRequest = LinkRequest.from(intent)
-        val settingsFor = { base: MirrorSettings -> linkRequest.applyTo(base) }
+        val singleApp = intent.getStringExtra(EXTRA_SINGLE_APP)?.takeIf(SingleAppLaunch::usable)
+        val settingsFor = { base: MirrorSettings ->
+            val fromLink = linkRequest.applyTo(base)
+            if (singleApp != null) SingleAppLaunch.settings(fromLink, singleApp) else fromLink
+        }
         // A recreated recording offer must not revive a session the user explicitly ended.
         if (!exitAfterRecording) {
             viewModel.connect(host, port, settingsFor(initialSettings), allowPortDiscovery = savedDeviceId != null,
-                historyDeviceId = savedDeviceId, linkOptions = !linkRequest.isEmpty) {
+                historyDeviceId = savedDeviceId, linkOptions = !linkRequest.isEmpty,
+                singleAppWindow = singleApp != null) {
                 settingsFor(repository.connectionSettings(savedDeviceId))
             }
         }
@@ -843,6 +849,8 @@ class MirrorActivity : ComponentActivity() {
         internal const val EXTRA_DEVICE_ID = "deviceId"
         internal const val EXTRA_SHARE_PATH = "sharePath"
         internal const val EXTRA_SHARE_NAME = "shareName"
+        /** Package to open in a virtual display of its own, for the one-app window entry. */
+        internal const val EXTRA_SINGLE_APP = "singleApp"
 
         /**
          * Per-session requests from a connection link, carried as one query fragment.
@@ -861,6 +869,7 @@ class MirrorActivity : ComponentActivity() {
             sharePath: String? = null,
             shareName: String? = null,
             linkOptions: String? = null,
+            singleApp: String? = null,
         ): Intent =
             Intent(context, MirrorActivity::class.java)
                 // The manifest's singleTask mode restores the existing PiP owner to fullscreen
@@ -871,11 +880,12 @@ class MirrorActivity : ComponentActivity() {
                 .putExtra(EXTRA_SHARE_PATH, sharePath)
                 .putExtra(EXTRA_SHARE_NAME, shareName)
                 .putExtra(EXTRA_LINK_OPTIONS, linkOptions)
+                .putExtra(EXTRA_SINGLE_APP, singleApp)
     }
 }
 
 internal fun MirrorTarget.uiStateKey(): List<String?> =
-    arrayListOf(canonicalHost(host), port.toString(), deviceId, linkOptions.orEmpty())
+    arrayListOf(canonicalHost(host), port.toString(), deviceId, linkOptions.orEmpty(), singleApp.orEmpty())
 
 @Composable
 internal fun TargetScopedMirrorUi(target: MirrorTarget, content: @Composable () -> Unit) {

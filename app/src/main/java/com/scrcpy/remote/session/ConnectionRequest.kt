@@ -12,6 +12,12 @@ class ConnectionRequest(
     val deviceId: String? = null,
     /** The link that opened the session asked for options of its own, which saved settings do not have. */
     val linkOptions: Boolean = false,
+    /**
+     * The session was opened for one app in its own virtual display. This is a property of the
+     * request, not of [MirrorSettings]: a profile may have a startApp of its own, and only the
+     * single-app screen may let the virtual display follow the viewer's window.
+     */
+    val singleAppWindow: Boolean = false,
     private val settingsProvider: () -> MirrorSettings,
 ) {
     fun snapshot(enableAudio: Boolean = false): MirrorSettings {

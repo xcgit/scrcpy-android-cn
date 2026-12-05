@@ -15,6 +15,7 @@ class MirrorTargetUiStateKeyTest {
             base.copy(port = 5556), base.copy(host = "other.local"),
             base.copy(deviceId = "profile-a"), base.copy(deviceId = "profile-b"),
             base.copy(linkOptions = "fps=30"), base.copy(linkOptions = "fps=60"),
+            base.copy(singleApp = "com.example.notes"), base.copy(singleApp = "com.example.other"),
             base.copy(host = "[2001:db8::1]"), base.copy(host = "2001:DB8::1"),
         )
         for (first in targets) for (second in targets) {
@@ -25,7 +26,7 @@ class MirrorTargetUiStateKeyTest {
 
     @Test fun keyContainsOnlyStableBundleSaveableTargetParts() {
         val key = MirrorTarget("PHONE.local.", 5555, null, null).uiStateKey()
-        assertEquals(listOf(canonicalHost("phone.local"), "5555", null, ""), key)
+        assertEquals(listOf(canonicalHost("phone.local"), "5555", null, "", ""), key)
         assertTrue(key is Serializable)
     }
 

@@ -17,6 +17,8 @@ internal data class MirrorTarget(
     val port: Int,
     val deviceId: String?,
     val linkOptions: String?,
+    /** A package opened in its own virtual display, or null for the whole screen. */
+    val singleApp: String? = null,
 ) {
     /**
      * Whether [other] asks for the session this already describes.
@@ -28,7 +30,8 @@ internal data class MirrorTarget(
     fun sameSessionAs(other: MirrorTarget): Boolean =
         sameEndpoint(host, port, other.host, other.port) &&
             deviceId == other.deviceId &&
-            linkOptions.orEmpty() == other.linkOptions.orEmpty()
+            linkOptions.orEmpty() == other.linkOptions.orEmpty() &&
+            singleApp.orEmpty() == other.singleApp.orEmpty()
 
     companion object {
         /** Reads a target from a mirror intent, or null when it names no destination. */
@@ -40,6 +43,7 @@ internal data class MirrorTarget(
                 port = intent.getIntExtra(MirrorActivity.EXTRA_PORT, MirrorActivity.DEFAULT_PORT),
                 deviceId = intent.getStringExtra(MirrorActivity.EXTRA_DEVICE_ID),
                 linkOptions = intent.getStringExtra(MirrorActivity.EXTRA_LINK_OPTIONS),
+                singleApp = intent.getStringExtra(MirrorActivity.EXTRA_SINGLE_APP),
             )
         }
     }

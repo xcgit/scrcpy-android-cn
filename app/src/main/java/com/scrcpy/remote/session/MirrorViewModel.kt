@@ -35,6 +35,7 @@ import com.scrcpy.remote.scrcpy.DeviceEncoder
 import com.scrcpy.remote.scrcpy.DeviceMessage
 import com.scrcpy.remote.scrcpy.PlaybackDuplication
 import com.scrcpy.remote.scrcpy.ScrcpyCodecs
+import com.scrcpy.remote.scrcpy.ScrcpyServerRefusedException
 import com.scrcpy.remote.scrcpy.ScrcpySession
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -424,6 +425,12 @@ class MirrorViewModel @JvmOverloads constructor(
 
     private val desktopResize = DesktopResizeState()
     private var desktopViewport: DesktopViewport? = null
+    /**
+     * A single-app display that asked for live resizing and was refused gets exactly one more
+     * attempt with a fixed size. Without this, a device that rejects `flex_display` would fail
+     * the same way on every recovery and never show the app at all.
+     */
+    private var flexFallbackUsed = false
     private var desktopResizeJob: Job? = null
     private var desktopResizeTimeout: Job? = null
     private val _desktopResizing = kotlinx.coroutines.flow.MutableStateFlow(false)
@@ -710,6 +717,8 @@ class MirrorViewModel @JvmOverloads constructor(
         historyDeviceId: String? = null,
         /** The link that opened the session asked for options of its own; see [sessionChoicesInEffect]. */
         linkOptions: Boolean = false,
+        /** Opened for one app in its own virtual display, which may follow the viewer's window. */
+        singleAppWindow: Boolean = false,
         settingsProvider: () -> MirrorSettings = { settings },
     ) {
         val current = request
@@ -721,19 +730,38 @@ class MirrorViewModel @JvmOverloads constructor(
         } else if (session != null || connectJob?.isActive == true) {
             return
         }
-        request = ConnectionRequest(host, port, deviceId = historyDeviceId, linkOptions = linkOptions, settingsProvider = settingsProvider)
+        request = ConnectionRequest(host, port, deviceId = historyDeviceId, linkOptions = linkOptions,
+            singleAppWindow = singleAppWindow, settingsProvider = settingsProvider)
         discoveryAllowed = allowPortDiscovery
         recovery = ConnectionRecoveryPolicy.State()
         establishedSession = false
         retryPort = null
+        flexFallbackUsed = false
         beginConnection()
+    }
+
+    /**
+     * The viewer's screen before Compose has measured the video area. The first frame has no
+     * window size yet, while the display metrics are already available and close enough to seed
+     * the virtual display; the measured size takes over as soon as it arrives.
+     */
+    private fun initialSingleAppViewport(): DesktopViewport {
+        desktopViewport?.let { return it }
+        val metrics = getApplication<Application>().resources.displayMetrics
+        return DesktopViewport(metrics.widthPixels, metrics.heightPixels, metrics.densityDpi)
     }
 
     /**
      * @param staleAgainst the settings the session choices last ran as, when they are not the last
      * attempt's: a choice is only stale against settings it actually ran with.
      */
-    private fun beginConnection(enableAudio: Boolean = false, automatic: Boolean = false, staleAgainst: MirrorSettings? = null) {
+    private fun beginConnection(
+        enableAudio: Boolean = false,
+        automatic: Boolean = false,
+        staleAgainst: MirrorSettings? = null,
+        /** False only for the one retry after a server refused live resizing. */
+        allowFlex: Boolean = true,
+    ) {
         val connection = request ?: return
         stateBeforeRetry = null
         // A settings problem found below is not a step of any connection, so it has no checkup.
@@ -748,8 +776,21 @@ class MirrorViewModel @JvmOverloads constructor(
         if (overrides.display is SessionDisplay.Desktop) {
             desktopViewport?.let { overrides = overrides.copy(display = it.display(profile.maxSize)) }
         }
-        val settings = overrides.applyTo(profile)
+        val resolved = overrides.applyTo(profile)
+        // A single-app window starts with the viewer's screen, not the device's own panel. The
+        // fixed size is written into the spec even when live resizing is allowed, so a server
+        // that ignores flex_display still gets an app sized for this screen rather than one for
+        // a display nobody can see.
+        val singleAppDisplay = if (connection.singleAppWindow && resolved.virtualDisplay?.isEmpty() == true) {
+            initialSingleAppViewport().display(profile.maxSize)
+        } else null
+        val settings = if (singleAppDisplay != null) {
+            resolved.copy(virtualDisplay = singleAppDisplay.spec)
+        } else resolved
         val desktop = (overrides.display as? SessionDisplay.Desktop)?.takeIf { settings.camera == null }
+        val singleAppFlex = allowFlex && connection.singleAppWindow && !flexFallbackUsed &&
+            singleAppDisplay != null && settings.startApp != null && settings.camera == null
+        val flexEnabled = desktop != null || singleAppFlex
         val previous = connectJob
         previous?.cancel()
         automaticAttempt = automatic
@@ -759,9 +800,21 @@ class MirrorViewModel @JvmOverloads constructor(
         checkupTracker = tracker
         _checkup.value = tracker.snapshot()
         _failureHistory.value = null
-        desktop?.let {
-            desktopResize.start(it.size)
-            _desktopResizing.value = true
+        when {
+            desktop != null -> {
+                desktopResize.start(desktop.size)
+                _desktopResizing.value = true
+            }
+            singleAppFlex -> {
+                desktopResize.start(singleAppDisplay.size)
+                _desktopResizing.value = true
+            }
+            else -> {
+                // A fixed virtual display must not be sent ResizeDisplay: the server only listens
+                // for it when flex_display was accepted at startup.
+                desktopResize.stop()
+                _desktopResizing.value = false
+            }
         }
         val cleanup = cleanupJob
         _state.value = MirrorUiState.Connecting(getApplication<Application>().getString(R.string.status_connecting, "$host:$port"))
@@ -789,7 +842,7 @@ class MirrorViewModel @JvmOverloads constructor(
                 startupDeadline.run {
                     awaitStartup(handoff, startup) {
                         ScrcpySession.start(
-                            getApplication(), host, port, settings.toOptions().copy(flexDisplay = desktop != null),
+                            getApplication(), host, port, settings.toOptions().copy(flexDisplay = flexEnabled),
                             onStatus = { status -> post(token) { _state.value = MirrorUiState.Connecting(status) } },
                             // Recorded on the startup thread before anything else can happen, so a
                             // failure that follows is attributed to the step that was running.
@@ -830,7 +883,20 @@ class MirrorViewModel @JvmOverloads constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                if (generations.accepts(token)) fail(e)
+                if (!generations.accepts(token)) return@launch
+                // A device that rejects flex_display outright loses the app entirely. One retry
+                // on the fixed size already written into new_display still gives the user the
+                // window they asked for; a network failure is not this case and retries normally.
+                if (singleAppFlex && !flexFallbackUsed && e is ScrcpyServerRefusedException) {
+                    Log.w(TAG, "Server refused a resizable single-app display; retrying with a fixed size")
+                    flexFallbackUsed = true
+                    desktopResize.stop()
+                    _desktopResizing.value = false
+                    beginConnection(enableAudio = enableAudio, automatic = automatic,
+                        staleAgainst = staleAgainst, allowFlex = false)
+                } else {
+                    fail(e)
+                }
             } finally {
                 withContext(NonCancellable + Dispatchers.IO) {
                     closeLogged(handoff)
@@ -3276,6 +3342,7 @@ class MirrorViewModel @JvmOverloads constructor(
             monitoringNetwork = false
         }
         generations.next()
+        flexFallbackUsed = false
         connectJob?.cancel()
         // Leaving deliberately abandons a share that never got sent. Keeping it would upload a
         // file the user walked away from as soon as anything connected next.

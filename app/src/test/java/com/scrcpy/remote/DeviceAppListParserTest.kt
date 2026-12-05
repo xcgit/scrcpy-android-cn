@@ -37,6 +37,23 @@ class DeviceAppListParserTest {
         )
     }
 
+    @Test fun readsChineseAppNames() {
+        // The device returns its own localised labels; the picker must not fall back to showing
+        // only package names just because a label is not ASCII.
+        val output = buildString {
+            appendLine("INFO: List of apps:")
+            appendLine(entry(system = false, "云端视频", "com.aliyun.video"))
+            appendLine(entry(system = true, "系统设置", "com.android.settings"))
+        }
+        assertEquals(
+            listOf(
+                DeviceApp("云端视频", "com.aliyun.video", system = false),
+                DeviceApp("系统设置", "com.android.settings", system = true),
+            ),
+            DeviceAppListParser.parse(output),
+        )
+    }
+
     @Test fun readsAnAppWhoseNameFillsTheColumnAndWrapsItsPackage() {
         // The server puts the package on the next line once the name reaches the column width.
         // Without handling that, every long app name would lose its package and be unlaunchable.

@@ -965,4 +965,19 @@
     <string name="connection_recovered_body">已恢复与 %1$s 的连接。</string>
     <string name="connection_failed_body">自动重连 %1$s 未成功，点击重试。</string>
     <string name="reconnect_now">立即重试</string>
+    <!-- 单应用窗口 -->
+    <string name="single_app_short_label">单应用</string>
+    <string name="app_picker_title">打开单个应用</string>
+    <string name="app_picker_back">返回</string>
+    <string name="app_picker_help">仅通过 ADB 连接，应用名由远端设备返回。选择应用后，控制端只显示这个应用的独立窗口，不显示手机桌面。</string>
+    <string name="app_picker_connecting">正在连接设备…</string>
+    <string name="app_picker_authorize">请在远端设备上允许 ADB 连接，然后等待应用列表出现。</string>
+    <string name="app_picker_empty">设备没有返回第三方应用。</string>
+    <string name="app_picker_failed">读取应用列表失败。请确认设备在线，并已允许无线调试。</string>
+    <string name="app_picker_search">搜索应用名或包名</string>
+    <string name="app_picker_no_match">没有匹配的应用。</string>
+    <string name="app_picker_open">在独立窗口打开 %1$s</string>
+    <string name="app_picker_favorite">收藏 %1$s</string>
+    <string name="app_picker_unfavorite">取消收藏 %1$s</string>
+    <string name="retry">重试</string>
 </resources>

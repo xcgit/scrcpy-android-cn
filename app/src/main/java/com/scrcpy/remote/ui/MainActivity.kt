@@ -46,6 +46,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -310,6 +311,7 @@ class MainActivity : ComponentActivity() {
                     history = history,
                     onConnect = ::connectFromList,
                     onManageFiles = ::startFileManager,
+                    onOpenSingleApp = ::startSingleApp,
                     // Pending from the moment the share arrives, not only once its copy is taken:
                     // the copy can take a while, and the list is the destination picker meanwhile.
                     sharePending = pendingShare != null || shareCopying || shareIngest is ShareIngest.Ready,
@@ -569,6 +571,13 @@ class MainActivity : ComponentActivity() {
     /** Opens the standalone file manager: ADB only, no mirroring session. */
     private fun startFileManager(device: SavedDevice) {
         startActivity(FileManagerActivity.newIntent(this, device.host, device.port))
+    }
+
+    /** Opens the ADB-only app picker for one device; no mirroring session is started here. */
+    private fun startSingleApp(device: SavedDevice) {
+        startActivity(AppPickerActivity.newIntent(
+            this, device.host, device.port, device.id, device.name,
+        ))
     }
 
     /**
@@ -921,6 +930,7 @@ private fun MainScreen(
     shareCopying: Boolean = false,
     shareDestinationName: String? = null,
     shareIsApp: Boolean = false,
+    onOpenSingleApp: (SavedDevice) -> Unit = {},
 ) {
     val devices by viewModel.devices.collectAsState()
     val settings by viewModel.settings.collectAsState()
@@ -1111,6 +1121,7 @@ private fun MainScreen(
             contentPadding = PaddingValues(0.dp),
             onConnect = onConnect,
             onManageFiles = onManageFiles,
+            onOpenSingleApp = onOpenSingleApp,
             onEdit = {
                 editBaseline = it
                 duplicateDraft = null
@@ -1331,6 +1342,7 @@ internal fun DeviceList(
     removalBusy: Boolean = false,
     onConnectionHistory: (SavedDevice) -> Unit = {},
     onCheckConnection: (SavedDevice) -> Unit = {},
+    onOpenSingleApp: (SavedDevice) -> Unit = {},
 ) {
     val visible = remember(devices, searchQuery) { visibleDevices(devices, searchQuery) }
     // From the whole list in its saved order, not the sorted or searched one, so a device keeps
@@ -1376,6 +1388,7 @@ internal fun DeviceList(
                     device = device,
                     onConnect = { onConnect(device) },
                     onManageFiles = { onManageFiles(device) },
+                    onOpenSingleApp = { onOpenSingleApp(device) },
                     onEdit = { onEdit(device) },
                     onDelete = { onDelete(device) },
                     onDeviceSettings = { onDeviceSettings(device) },
@@ -1620,10 +1633,12 @@ internal fun DeviceRow(
     avatarColour: Int = avatarPaletteIndex(device.id),
     onConnectionHistory: () -> Unit = {},
     onCheckConnection: () -> Unit = {},
+    onOpenSingleApp: () -> Unit = {},
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     val connectLabel = stringResource(R.string.device_list_connect, device.name)
     val manageFilesLabel = stringResource(R.string.file_manager_short_label)
+    val singleAppLabel = stringResource(R.string.single_app_short_label)
     val removeLabel = stringResource(R.string.device_list_remove_named, device.name)
     Card(modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -1782,6 +1797,12 @@ internal fun DeviceRow(
                     Icon(Icons.Default.Folder, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.file_manager_short_label))
+                }
+                OutlinedButton(onClick = onOpenSingleApp, modifier = Modifier.heightIn(min = 48.dp)
+                    .semantics { contentDescription = singleAppLabel }) {
+                    Icon(Icons.Default.Apps, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.single_app_short_label))
                 }
                 // The card's filled button: connecting is what it is for.
                 Button(onClick = onConnect, modifier = Modifier.heightIn(min = 48.dp)
