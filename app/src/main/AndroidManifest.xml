@@ -127,6 +127,15 @@
             android:theme="@style/Theme.ScrcpyRemote"
             tools:targetApi="34" />
 
+        <!-- ADB-only device information and battery tools; no mirroring session or video. -->
+        <activity
+            android:name=".ui.DeviceHealthActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density|smallestScreenSize"
+            android:enableOnBackInvokedCallback="false"
+            android:theme="@style/Theme.ScrcpyRemote"
+            tools:targetApi="34" />
+
         <service
             android:name=".session.MirrorSessionService"
             android:exported="false"

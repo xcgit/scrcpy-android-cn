@@ -47,6 +47,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -312,6 +313,7 @@ class MainActivity : ComponentActivity() {
                     onConnect = ::connectFromList,
                     onManageFiles = ::startFileManager,
                     onOpenSingleApp = ::startSingleApp,
+                    onDeviceHealth = ::startDeviceHealth,
                     // Pending from the moment the share arrives, not only once its copy is taken:
                     // the copy can take a while, and the list is the destination picker meanwhile.
                     sharePending = pendingShare != null || shareCopying || shareIngest is ShareIngest.Ready,
@@ -578,6 +580,11 @@ class MainActivity : ComponentActivity() {
         startActivity(AppPickerActivity.newIntent(
             this, device.host, device.port, device.id, device.name,
         ))
+    }
+
+    /** Opens the ADB-only device information and battery tools; no mirroring session is started. */
+    private fun startDeviceHealth(device: SavedDevice) {
+        startActivity(DeviceHealthActivity.newIntent(this, device.host, device.port, device.name))
     }
 
     /**
@@ -931,6 +938,7 @@ private fun MainScreen(
     shareDestinationName: String? = null,
     shareIsApp: Boolean = false,
     onOpenSingleApp: (SavedDevice) -> Unit = {},
+    onDeviceHealth: (SavedDevice) -> Unit = {},
 ) {
     val devices by viewModel.devices.collectAsState()
     val settings by viewModel.settings.collectAsState()
@@ -1122,6 +1130,7 @@ private fun MainScreen(
             onConnect = onConnect,
             onManageFiles = onManageFiles,
             onOpenSingleApp = onOpenSingleApp,
+            onDeviceHealth = onDeviceHealth,
             onEdit = {
                 editBaseline = it
                 duplicateDraft = null
@@ -1343,6 +1352,7 @@ internal fun DeviceList(
     onConnectionHistory: (SavedDevice) -> Unit = {},
     onCheckConnection: (SavedDevice) -> Unit = {},
     onOpenSingleApp: (SavedDevice) -> Unit = {},
+    onDeviceHealth: (SavedDevice) -> Unit = {},
 ) {
     val visible = remember(devices, searchQuery) { visibleDevices(devices, searchQuery) }
     // From the whole list in its saved order, not the sorted or searched one, so a device keeps
@@ -1389,6 +1399,7 @@ internal fun DeviceList(
                     onConnect = { onConnect(device) },
                     onManageFiles = { onManageFiles(device) },
                     onOpenSingleApp = { onOpenSingleApp(device) },
+                    onDeviceHealth = { onDeviceHealth(device) },
                     onEdit = { onEdit(device) },
                     onDelete = { onDelete(device) },
                     onDeviceSettings = { onDeviceSettings(device) },
@@ -1634,11 +1645,13 @@ internal fun DeviceRow(
     onConnectionHistory: () -> Unit = {},
     onCheckConnection: () -> Unit = {},
     onOpenSingleApp: () -> Unit = {},
+    onDeviceHealth: () -> Unit = {},
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     val connectLabel = stringResource(R.string.device_list_connect, device.name)
     val manageFilesLabel = stringResource(R.string.file_manager_short_label)
     val singleAppLabel = stringResource(R.string.single_app_short_label)
+    val deviceHealthLabel = stringResource(R.string.device_health_short_label)
     val removeLabel = stringResource(R.string.device_list_remove_named, device.name)
     Card(modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -1803,6 +1816,12 @@ internal fun DeviceRow(
                     Icon(Icons.Default.Apps, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.single_app_short_label))
+                }
+                OutlinedButton(onClick = onDeviceHealth, modifier = Modifier.heightIn(min = 48.dp)
+                    .semantics { contentDescription = deviceHealthLabel }) {
+                    Icon(Icons.Default.MonitorHeart, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.device_health_short_label))
                 }
                 // The card's filled button: connecting is what it is for.
                 Button(onClick = onConnect, modifier = Modifier.heightIn(min = 48.dp)
